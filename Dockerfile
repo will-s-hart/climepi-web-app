@@ -23,4 +23,4 @@ RUN mkdir .chroma
 RUN chmod 777 .chroma
 
 ENTRYPOINT [ "/app/entrypoint.sh" ]
-CMD ["sh","/app/src/run_cluster_app.sh"]
+CMD ["python", "-m", "src.web_app"]

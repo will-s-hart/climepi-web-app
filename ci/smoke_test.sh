@@ -27,10 +27,14 @@ fail() {
 trap cleanup EXIT
 cleanup
 
-docker build -t "$image" .
+# Hugging Face runs x86-64 images, and climepi cannot be installed on ARM Linux (pcodec
+# has no conda-forge build for it), so use x86-64 on ARM computers (e.g. Macs) too.
+platform="linux/amd64"
+docker build --platform "$platform" -t "$image" .
 # Hugging Face runs Space containers as UID 1000, so do the same here to catch
 # permission problems.
-docker run -d --name "$container" --user 1000:1000 -p "${port}:7860" "$image" >/dev/null
+docker run -d --platform "$platform" --name "$container" --user 1000:1000 \
+  -p "${port}:7860" "$image" >/dev/null
 
 echo "Waiting up to ${timeout}s for ${url}"
 deadline=$((SECONDS + timeout))
